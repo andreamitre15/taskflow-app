@@ -1,13 +1,10 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
-import ProfileScreen from './src/screens/ProfileScreen';
-import HomeScreen from './src/screens/HomeScreen';
+import AddTaskScreen from './src/screens/AddTaskScreen';
 
 export default function App() {
   return (
     <>
-      <ProfileScreen />
-      {/* <HomeScreen /> */}
+      <AddTaskScreen />
       <StatusBar style="dark" />
     </>
   );
