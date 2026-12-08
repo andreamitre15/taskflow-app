@@ -1,76 +1,111 @@
-import { StyleSheet, Text, View } from 'react-native';
-import React from 'react';
+import React, { useState } from 'react';
+import {
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { COLORS, RADIUS, SPACING } from '../constants/theme';
-import ProfileCard from '../components/ProfileCard';
-import PrimaryButton from '../components/PrimaryButton';
+import type { Task } from '../types/task';
+import AddTaskScreen from './AddTaskScreen';
+import TaskDetailScreen from './TaskDetailScreen';
+import EmptyState from '../components/EmptyState';
 
 const HomeScreen = () => {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.greeting}>Hola, Andre</Text>
-      <Text style={styles.subtitle}>Tenes 3 tareas pendientes</Text>
+  // Arranca vacío para ver el estado vacío
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
-      <ProfileCard
-        name="Andrea Mitre"
-        role="Desarrolladora"
-        image="https://i.pravatar.cc/150?img=1"
-        isActive={true}
+  const handleAddTask = (task: Task) => {
+    setTasks(prev => [task, ...prev]);
+  };
+
+  // Si hay una tarea seleccionada, se oculta la lista y el formulario y se muestra el detalle
+  if (selectedTask) {
+    return (
+      <TaskDetailScreen
+        task={selectedTask}
+        onBack={() => setSelectedTask(null)}
       />
+    );
+  }
 
-      <View style={styles.summary}>
-        <View style={styles.stat}>
-          <Text style={styles.statNumber}>3</Text>
-          <Text style={styles.statLabel}>Pendientes</Text>
-        </View>
-        <View style={styles.stat}>
-          <Text style={styles.statNumber}>5</Text>
-          <Text style={styles.statLabel}>Completadas</Text>
-        </View>
-      </View>
+  const pending = tasks.filter(t => !t.completed).length;
 
-      <View style={styles.empty}>
-        <Text style={styles.emptyText}>Todavía no hay tareas</Text>
-      </View>
-
-      <View style={styles.actions}>
-        <PrimaryButton title="Nueva tarea" onPress={() => console.log('Nueva tarea')} />
-        <PrimaryButton
-          title="Ver todas"
-          variant="secondary"
-          onPress={() => console.log('Ver todas')}
-        />
-      </View>
-    </View>
+  return (
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <FlatList
+        style={styles.container}
+        contentContainerStyle={styles.content}
+        data={tasks}
+        keyExtractor={item => item.id}
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={
+          <View>
+            <Text style={styles.greeting}>Hola, Andre</Text>
+            <Text style={styles.subtitle}>
+              Tenés {pending} {pending === 1 ? 'tarea pendiente' : 'tareas pendientes'}
+            </Text>
+            <AddTaskScreen onAddTask={handleAddTask} />
+            <Text style={styles.sectionTitle}>Mis tareas</Text>
+          </View>
+        }
+        // Estado vacío: se muestra cuando tasks.length === 0
+        ListEmptyComponent={<EmptyState />}
+        renderItem={({ item }) => (
+          <TouchableOpacity
+            style={styles.taskCard}
+            onPress={() => setSelectedTask(item)}
+          >
+            <View style={styles.taskInfo}>
+              <Text style={styles.taskTitle}>{item.title}</Text>
+              <Text style={styles.taskCategory}>{item.category}</Text>
+            </View>
+            <Text style={styles.chevron}>›</Text>
+          </TouchableOpacity>
+        )}
+      />
+    </KeyboardAvoidingView>
   );
 };
 
 export default HomeScreen;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background, padding: 20, paddingTop: 60 },
+  flex: { flex: 1 },
+  container: { flex: 1, backgroundColor: COLORS.background },
+  content: { padding: 20, paddingTop: 60 },
   greeting: { fontSize: 26, fontWeight: 'bold', color: COLORS.text },
-  subtitle: { fontSize: 15, color: COLORS.textLight, marginTop: SPACING.xs },
-  summary: { flexDirection: 'row', gap: 12, marginTop: SPACING.lg },
-  stat: {
-    flex: 1,
+  subtitle: {
+    fontSize: 15,
+    color: COLORS.textLight,
+    marginTop: SPACING.xs,
+    marginBottom: SPACING.lg,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: COLORS.text,
+    marginBottom: SPACING.md,
+  },
+  taskCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: COLORS.card,
     borderRadius: RADIUS.md,
     padding: SPACING.md,
+    marginBottom: SPACING.sm,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  statNumber: { fontSize: 28, fontWeight: 'bold', color: COLORS.primary },
-  statLabel: { fontSize: 13, color: COLORS.textLight },
-  empty: {
-    flex: 1,
-    marginVertical: SPACING.lg,
-    borderRadius: RADIUS.md,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: COLORS.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  emptyText: { color: COLORS.textLight },
-  actions: { gap: 12, marginBottom: SPACING.md },
+  taskInfo: { flex: 1 },
+  taskTitle: { fontSize: 16, fontWeight: '600', color: COLORS.text },
+  taskCategory: { fontSize: 13, color: COLORS.textLight, marginTop: 2 },
+  chevron: { fontSize: 24, color: COLORS.textLight },
 });
