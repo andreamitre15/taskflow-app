@@ -1,4 +1,11 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import React from 'react';
 import { COLORS, RADIUS, SPACING } from '../constants/theme';
 import type { Task } from '../types/task';
@@ -7,14 +14,24 @@ import PrimaryButton from '../components/PrimaryButton';
 type Props = {
   task: Task;
   onBack: () => void;
+  onToggleComplete: () => void;
+  onDelete: () => void;
 };
 
-const TaskDetailScreen = ({ task, onBack }: Props) => {
+const TaskDetailScreen = ({ task, onBack, onToggleComplete, onDelete }: Props) => {
   const date = task.createdAt.toLocaleDateString('es-AR', {
     day: '2-digit',
     month: 'long',
     year: 'numeric',
   });
+
+  // Pide confirmación antes de borrar
+  const confirmDelete = () => {
+    Alert.alert('Eliminar tarea', '¿Seguro que querés eliminar esta tarea?', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Eliminar', style: 'destructive', onPress: onDelete },
+    ]);
+  };
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -42,7 +59,16 @@ const TaskDetailScreen = ({ task, onBack }: Props) => {
         <Text style={styles.value}>{task.category}</Text>
       </View>
 
-      <PrimaryButton title="Volver" variant="secondary" onPress={onBack} />
+      <View style={styles.actions}>
+        <PrimaryButton
+          title={task.completed ? 'Marcar como pendiente' : 'Marcar como completada'}
+          onPress={onToggleComplete}
+        />
+        <PrimaryButton title="Volver" variant="secondary" onPress={onBack} />
+        <TouchableOpacity style={styles.deleteButton} onPress={confirmDelete}>
+          <Text style={styles.deleteText}>Eliminar tarea</Text>
+        </TouchableOpacity>
+      </View>
     </ScrollView>
   );
 };
@@ -81,4 +107,13 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '600', color: COLORS.textLight },
   labelSpaced: { marginTop: SPACING.md },
   value: { fontSize: 16, color: COLORS.text, marginTop: SPACING.xs },
+  actions: { gap: 12, marginBottom: SPACING.lg },
+  deleteButton: {
+    paddingVertical: 12,
+    paddingHorizontal: SPACING.lg,
+    borderRadius: RADIUS.sm,
+    alignItems: 'center',
+    backgroundColor: COLORS.danger,
+  },
+  deleteText: { color: COLORS.dangerText, fontWeight: '700', fontSize: 15 },
 });

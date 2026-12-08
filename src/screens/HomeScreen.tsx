@@ -23,12 +23,30 @@ const HomeScreen = () => {
     setTasks(prev => [task, ...prev]);
   };
 
+  // Marca la tarea como completada o pendiente, tanto en la lista como en el detalle abierto
+  const handleToggleComplete = (id: string) => {
+    setTasks(prev =>
+      prev.map(t => (t.id === id ? { ...t, completed: !t.completed } : t)),
+    );
+    setSelectedTask(prev =>
+      prev && prev.id === id ? { ...prev, completed: !prev.completed } : prev,
+    );
+  };
+
+  // Elimina la tarea y vuelve a la lista
+  const handleDeleteTask = (id: string) => {
+    setTasks(prev => prev.filter(t => t.id !== id));
+    setSelectedTask(null);
+  };
+
   // Si hay una tarea seleccionada, se oculta la lista y el formulario y se muestra el detalle
   if (selectedTask) {
     return (
       <TaskDetailScreen
         task={selectedTask}
         onBack={() => setSelectedTask(null)}
+        onToggleComplete={() => handleToggleComplete(selectedTask.id)}
+        onDelete={() => handleDeleteTask(selectedTask.id)}
       />
     );
   }
@@ -64,7 +82,9 @@ const HomeScreen = () => {
             onPress={() => setSelectedTask(item)}
           >
             <View style={styles.taskInfo}>
-              <Text style={styles.taskTitle}>{item.title}</Text>
+              <Text style={[styles.taskTitle, item.completed && styles.taskTitleDone]}>
+                {item.title}
+              </Text>
               <Text style={styles.taskCategory}>{item.category}</Text>
             </View>
             <Text style={styles.chevron}>›</Text>
@@ -106,6 +126,7 @@ const styles = StyleSheet.create({
   },
   taskInfo: { flex: 1 },
   taskTitle: { fontSize: 16, fontWeight: '600', color: COLORS.text },
+  taskTitleDone: { textDecorationLine: 'line-through', color: COLORS.textLight },
   taskCategory: { fontSize: 13, color: COLORS.textLight, marginTop: 2 },
   chevron: { fontSize: 24, color: COLORS.textLight },
 });
