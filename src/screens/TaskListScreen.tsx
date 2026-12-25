@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { COLORS, RADIUS, SPACING } from '../constants/theme';
 import type { Task } from '../types/task';
-import AddTaskScreen from './AddTaskScreen';
+import AddTaskScreen from './TaskFormScreen';
 import TaskDetailScreen from './TaskDetailScreen';
 import EmptyState from '../components/EmptyState';
 
