@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import {
   Alert,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -9,6 +10,9 @@ import {
 } from 'react-native';
 import { COLORS, RADIUS, SPACING } from '../constants/theme';
 import type { Task } from '../types/task';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTasks } from '../context/TasksContext';
+import type { TasksStackParamList } from '../navigation/types';
 
 const CATEGORIES = ['Trabajo', 'Personal', 'Estudio'];
 const TITLE_MIN = 5;
@@ -16,11 +20,10 @@ const DESCRIPTION_MIN = 10;
 
 type FieldName = 'title' | 'description';
 
-type Props = {
-  onAddTask: (task: Task) => void;
-};
+type Props = NativeStackScreenProps<TasksStackParamList, 'TaskForm'>;
 
-const AddTaskScreen = ({ onAddTask }: Props) => {
+const TaskFormScreen = ({ navigation }: Props) => {
+  const { addTask } = useTasks();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState(CATEGORIES[0]);
@@ -75,19 +78,19 @@ const AddTaskScreen = ({ onAddTask }: Props) => {
     };
 
     console.log('Nueva tarea:', task);
-    onAddTask(task); // le pasa la tarea a HomeScreen para que la agregue a la lista
+    addTask(task); // la guarda en el contexto
     Alert.alert('Éxito', 'Tarea capturada localmente');
 
-    setTitle('');
-    setDescription('');
-    setCategory(CATEGORIES[0]);
-    setTouched({ title: false, description: false });
+    // vuelve a la lista (pop: true evita apilar otra TaskList)
+    navigation.navigate('TaskList', undefined, { pop: true });
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.heading}>Nueva tarea</Text>
-
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+    >
       <Text style={styles.label}>Título</Text>
       <TextInput
         style={[
@@ -158,15 +161,15 @@ const AddTaskScreen = ({ onAddTask }: Props) => {
       >
         <Text style={styles.saveText}>Guardar</Text>
       </TouchableOpacity>
-    </View>
+    </ScrollView>
   );
 };
 
-export default AddTaskScreen;
+export default TaskFormScreen;
 
 const styles = StyleSheet.create({
-  container: { marginBottom: SPACING.lg },
-  heading: { fontSize: 20, fontWeight: 'bold', color: COLORS.text },
+  container: { flex: 1, backgroundColor: COLORS.background },
+  content: { padding: 20 },
   label: {
     fontSize: 14,
     fontWeight: '600',

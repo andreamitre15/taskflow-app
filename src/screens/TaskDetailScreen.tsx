@@ -8,17 +8,22 @@ import {
 } from 'react-native';
 import React from 'react';
 import { COLORS, RADIUS, SPACING } from '../constants/theme';
-import type { Task } from '../types/task';
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import { useTasks } from '../context/TasksContext';
+import type { TasksStackParamList } from '../navigation/types';
 import PrimaryButton from '../components/PrimaryButton';
 
-type Props = {
-  task: Task;
-  onBack: () => void;
-  onToggleComplete: () => void;
-  onDelete: () => void;
-};
+type Route = RouteProp<TasksStackParamList, 'TaskDetail'>;
 
-const TaskDetailScreen = ({ task, onBack, onToggleComplete, onDelete }: Props) => {
+const TaskDetailScreen = () => {
+  const navigation = useNavigation();
+  const route = useRoute<Route>();
+  const { id } = route.params;
+  const { tasks, toggleComplete, deleteTask } = useTasks();
+  const task = tasks.find(t => t.id === id);
+
+  if (!task) return null; // pasa un instante al eliminarla
+
   const date = task.createdAt.toLocaleDateString('es-AR', {
     day: '2-digit',
     month: 'long',
@@ -29,7 +34,14 @@ const TaskDetailScreen = ({ task, onBack, onToggleComplete, onDelete }: Props) =
   const confirmDelete = () => {
     Alert.alert('Eliminar tarea', '¿Seguro que querés eliminar esta tarea?', [
       { text: 'Cancelar', style: 'cancel' },
-      { text: 'Eliminar', style: 'destructive', onPress: onDelete },
+      {
+        text: 'Eliminar',
+        style: 'destructive',
+        onPress: () => {
+          navigation.goBack();
+          deleteTask(id);
+        },
+      },
     ]);
   };
 
@@ -62,9 +74,9 @@ const TaskDetailScreen = ({ task, onBack, onToggleComplete, onDelete }: Props) =
       <View style={styles.actions}>
         <PrimaryButton
           title={task.completed ? 'Marcar como pendiente' : 'Marcar como completada'}
-          onPress={onToggleComplete}
+          onPress={() => toggleComplete(id)}
         />
-        <PrimaryButton title="Volver" variant="secondary" onPress={onBack} />
+        <PrimaryButton title="Volver" variant="secondary" onPress={() => navigation.goBack()} />
         <TouchableOpacity style={styles.deleteButton} onPress={confirmDelete}>
           <Text style={styles.deleteText}>Eliminar tarea</Text>
         </TouchableOpacity>
@@ -77,7 +89,7 @@ export default TaskDetailScreen;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
-  content: { padding: 20, paddingTop: 60 },
+  content: { padding: 20 },
   title: { fontSize: 26, fontWeight: 'bold', color: COLORS.text },
   badges: { flexDirection: 'row', gap: SPACING.sm, marginTop: SPACING.md },
   categoryBadge: {

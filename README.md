@@ -4,16 +4,32 @@ App en React Native con Expo para gestionar tareas.
 
 ## Estructura
 - `src/components`: ProfileCard, PrimaryButton y EmptyState
-- `src/screens`: HomeScreen, AddTaskScreen, TaskDetailScreen y ProfileScreen
+- `src/context`: TasksContext (estado compartido de las tareas)
+- `src/navigation`: AppNavigator (Tabs), TasksStack (Stack) y tipos de rutas
+- `src/screens`: TaskListScreen, TaskDetailScreen, TaskFormScreen y ProfileScreen
 - `src/types`: tipo `Task`
 - `src/constants`: colores, espaciados y radios del tema
 - `src/assets`: recursos
 
-## Pantallas visualizadas
-- **HomeScreen** (la que muestra `App.js`): saludo, formulario de nueva tarea y lista de tareas con `FlatList`. Si no hay tareas, muestra un estado vacío. Al tocar una tarea se abre su detalle.
-- **TaskDetailScreen**: detalle de la tarea (título, descripción, fecha, categoría y estado) con botones para marcarla como completada, eliminarla y volver a la lista. Se alterna con un estado `selectedTask`, sin React Navigation.
-- **AddTaskScreen**: formulario con validaciones y mensajes de error; se muestra dentro de HomeScreen. Al guardar, el objeto de la tarea se imprime en la consola de React Native DevTools (se abre con `j` en la terminal de Expo).
-- **ProfileScreen**: tres ProfileCard con nombre, rol, foto y estado. Está creada, pero ya no la muestra `App.js`.
+## Navegación
+
+Usa React Navigation: un Bottom Tab Navigator con un Stack anidado en Home.
+
+```
+NavigationContainer
+└── Tabs
+    ├── Home (ícono de casa) → Stack
+    │   ├── TaskList    "Mis tareas"
+    │   ├── TaskDetail  "Detalle de tarea"
+    │   └── TaskForm    "Nueva tarea"
+    └── Profile (ícono de persona) → ProfileScreen  "Mi perfil"
+```
+
+- **TaskList → TaskDetail:** se envía solo el `id`; el detalle lo lee de `route.params` y busca la tarea en el contexto.
+- **TaskList → TaskForm:** botón "Nueva tarea".
+- **Hooks:** la lista navega con `useNavigation` y el detalle lee los parámetros con `useRoute`.
+- **TaskForm → TaskList:** al guardar con datos válidos, `navigation.navigate('TaskList', undefined, { pop: true })`.
+- Las tareas viven en memoria: se pierden al cerrar la app.
 
 ## Cómo correrlo
 
@@ -28,6 +44,10 @@ npx expo start
 
 ![Estado vacío](docs/estado-vacio.jpg)
 
+**Formulario**
+
+![Formulario](docs/formulario.jpg)
+
 **Lista de tareas**
 
 ![Lista de tareas](docs/lista.jpg)
@@ -36,10 +56,6 @@ npx expo start
 
 ![Detalle de la tarea](docs/detalle.jpg)
 
-**Marcar como completada**
+**Perfil**
 
-![Marcar como completada](docs/completada.jpg)
-
-**Consola**
-
-![Consola](docs/consola.jpg)
+![Perfil](docs/perfil.jpg)

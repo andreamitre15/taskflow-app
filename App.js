@@ -1,11 +1,12 @@
 import { StatusBar } from 'expo-status-bar';
-import HomeScreen from './src/screens/TaskListScreen';
+import { TasksProvider } from './src/context/TasksContext';
+import AppNavigator from './src/navigation/AppNavigator';
 
 export default function App() {
   return (
-    <>
-      <HomeScreen />
+    <TasksProvider>
+      <AppNavigator />
       <StatusBar style="dark" />
-    </>
+    </TasksProvider>
   );
 }

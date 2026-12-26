@@ -7,7 +7,7 @@ const EmptyState = () => {
     <View style={styles.container}>
       <Text style={styles.icon}>📋</Text>
       <Text style={styles.text}>
-        ¡No tienes tareas pendientes! Empieza por crear una arriba.
+        ¡No tienes tareas pendientes! Empieza por crear una con el botón "Nueva tarea".
       </Text>
     </View>
   );
