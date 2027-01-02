@@ -9,9 +9,9 @@ import {
   View,
 } from 'react-native';
 import { COLORS, RADIUS, SPACING } from '../constants/theme';
-import type { Task } from '../types/task';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useTasks } from '../context/TasksContext';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { addTask, selectTaskById, updateTask } from '../store/taskSlice';
 import type { TasksStackParamList } from '../navigation/types';
 
 const CATEGORIES = ['Trabajo', 'Personal', 'Estudio'];
@@ -22,11 +22,15 @@ type FieldName = 'title' | 'description';
 
 type Props = NativeStackScreenProps<TasksStackParamList, 'TaskForm'>;
 
-const TaskFormScreen = ({ navigation }: Props) => {
-  const { addTask } = useTasks();
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [category, setCategory] = useState(CATEGORIES[0]);
+const TaskFormScreen = ({ navigation, route }: Props) => {
+  const dispatch = useAppDispatch();
+  const id = route.params?.id;
+  const task = useAppSelector(selectTaskById(id)); // solo existe al editar
+
+  // useState solo para lo que se está escribiendo; las tareas viven en Redux
+  const [title, setTitle] = useState(task?.title ?? '');
+  const [description, setDescription] = useState(task?.description ?? '');
+  const [category, setCategory] = useState(task?.category ?? CATEGORIES[0]);
 
   // "touched": el error solo se muestra después de interactuar con el campo o de intentar enviar
   const [touched, setTouched] = useState({ title: false, description: false });
@@ -68,19 +72,21 @@ const TaskFormScreen = ({ navigation }: Props) => {
 
     if (!isValid) return;
 
-    const task: Task = {
-      id: Date.now().toString(),
+    const data = {
       title: title.trim(),
       description: description.trim(),
       category,
-      createdAt: new Date(),
-      completed: false,
     };
 
-    console.log('Nueva tarea:', task);
-    addTask(task); // la guarda en el contexto
-    Alert.alert('Éxito', 'Tarea capturada localmente');
+    if (id) {
+      dispatch(updateTask({ id, ...data }));
+      Alert.alert('Éxito', 'Cambios guardados');
+      navigation.goBack(); // vuelve al detalle, ya actualizado
+      return;
+    }
 
+    dispatch(addTask(data));
+    Alert.alert('Éxito', 'Tarea creada');
     // vuelve a la lista (pop: true evita apilar otra TaskList)
     navigation.navigate('TaskList', undefined, { pop: true });
   };

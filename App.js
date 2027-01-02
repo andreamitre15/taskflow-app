@@ -1,12 +1,13 @@
 import { StatusBar } from 'expo-status-bar';
-import { TasksProvider } from './src/context/TasksContext';
+import { Provider } from 'react-redux';
 import AppNavigator from './src/navigation/AppNavigator';
+import { store } from './src/store/store';
 
 export default function App() {
   return (
-    <TasksProvider>
+    <Provider store={store}>
       <AppNavigator />
       <StatusBar style="dark" />
-    </TasksProvider>
+    </Provider>
   );
 }

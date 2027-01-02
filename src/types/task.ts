@@ -3,6 +3,8 @@ export type Task = {
   title: string;
   description: string;
   category: string;
-  createdAt: Date;
+  createdAt: string; // texto ISO: Redux no guarda objetos Date
   completed: boolean;
 };
+
+export type TaskFilter = 'all' | 'pending' | 'completed';

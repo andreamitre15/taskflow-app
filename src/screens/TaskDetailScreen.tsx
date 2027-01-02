@@ -9,22 +9,25 @@ import {
 import React from 'react';
 import { COLORS, RADIUS, SPACING } from '../constants/theme';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { useTasks } from '../context/TasksContext';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { deleteTask, selectTaskById, toggleTaskStatus } from '../store/taskSlice';
 import type { TasksStackParamList } from '../navigation/types';
 import PrimaryButton from '../components/PrimaryButton';
 
 type Route = RouteProp<TasksStackParamList, 'TaskDetail'>;
 
 const TaskDetailScreen = () => {
-  const navigation = useNavigation();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<TasksStackParamList, 'TaskDetail'>>();
   const route = useRoute<Route>();
   const { id } = route.params;
-  const { tasks, toggleComplete, deleteTask } = useTasks();
-  const task = tasks.find(t => t.id === id);
+  const dispatch = useAppDispatch();
+  const task = useAppSelector(selectTaskById(id));
 
   if (!task) return null; // pasa un instante al eliminarla
 
-  const date = task.createdAt.toLocaleDateString('es-AR', {
+  const date = new Date(task.createdAt).toLocaleDateString('es-AR', {
     day: '2-digit',
     month: 'long',
     year: 'numeric',
@@ -39,7 +42,7 @@ const TaskDetailScreen = () => {
         style: 'destructive',
         onPress: () => {
           navigation.goBack();
-          deleteTask(id);
+          dispatch(deleteTask(id));
         },
       },
     ]);
@@ -74,7 +77,12 @@ const TaskDetailScreen = () => {
       <View style={styles.actions}>
         <PrimaryButton
           title={task.completed ? 'Marcar como pendiente' : 'Marcar como completada'}
-          onPress={() => toggleComplete(id)}
+          onPress={() => dispatch(toggleTaskStatus(id))}
+        />
+        <PrimaryButton
+          title="Editar tarea"
+          variant="secondary"
+          onPress={() => navigation.navigate('TaskForm', { id })}
         />
         <PrimaryButton title="Volver" variant="secondary" onPress={() => navigation.goBack()} />
         <TouchableOpacity style={styles.deleteButton} onPress={confirmDelete}>

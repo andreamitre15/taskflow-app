@@ -3,7 +3,7 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 export type TasksStackParamList = {
   TaskList: undefined;
   TaskDetail: { id: string };
-  TaskForm: undefined;
+  TaskForm: { id?: string } | undefined; // con id = editar
 };
 
 export type TabParamList = {

@@ -3,7 +3,14 @@ import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { COLORS, RADIUS, SPACING } from '../constants/theme';
-import { useTasks } from '../context/TasksContext';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
+import {
+  selectFilter,
+  selectFilteredTasks,
+  selectPendingCount,
+  setFilter,
+} from '../store/taskSlice';
+import FilterBar from '../components/FilterBar';
 import type { TasksStackParamList } from '../navigation/types';
 import EmptyState from '../components/EmptyState';
 import PrimaryButton from '../components/PrimaryButton';
@@ -12,8 +19,10 @@ type Navigation = NativeStackNavigationProp<TasksStackParamList, 'TaskList'>;
 
 const TaskListScreen = () => {
   const navigation = useNavigation<Navigation>();
-  const { tasks } = useTasks();
-  const pending = tasks.filter(t => !t.completed).length;
+  const dispatch = useAppDispatch();
+  const tasks = useAppSelector(selectFilteredTasks);
+  const filter = useAppSelector(selectFilter);
+  const pending = useAppSelector(selectPendingCount);
 
   return (
     <FlatList
@@ -30,9 +39,14 @@ const TaskListScreen = () => {
           <View style={styles.newButton}>
             <PrimaryButton title="Nueva tarea" onPress={() => navigation.navigate('TaskForm')} />
           </View>
+          <FilterBar selected={filter} onSelect={value => dispatch(setFilter(value))} />
         </View>
       }
-      ListEmptyComponent={<EmptyState />}
+      ListEmptyComponent={
+        <EmptyState
+          message={filter === 'all' ? undefined : 'No hay tareas para este filtro.'}
+        />
+      }
       renderItem={({ item }) => (
         <TouchableOpacity
           style={styles.taskCard}

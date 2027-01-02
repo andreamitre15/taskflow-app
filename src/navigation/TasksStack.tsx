@@ -15,7 +15,13 @@ const TasksStack = () => (
   >
     <Stack.Screen name="TaskList" component={TaskListScreen} options={{ title: 'Mis tareas' }} />
     <Stack.Screen name="TaskDetail" component={TaskDetailScreen} options={{ title: 'Detalle de tarea' }} />
-    <Stack.Screen name="TaskForm" component={TaskFormScreen} options={{ title: 'Nueva tarea' }} />
+        <Stack.Screen
+      name="TaskForm"
+      component={TaskFormScreen}
+      options={({ route }) => ({
+        title: route.params?.id ? 'Editar tarea' : 'Nueva tarea',
+      })}
+    />
   </Stack.Navigator>
 );
 
